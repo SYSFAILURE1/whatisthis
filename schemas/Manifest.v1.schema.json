@@ -1,0 +1,109 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Manifest.v2",
+  "type": "object",
+  "required": [
+    "v",
+    "thread_id",
+    "bundle_id",
+    "merkle_root",
+    "event_count",
+    "seq_min",
+    "seq_max",
+    "created_at",
+    "chunks",
+    "encryption"
+  ],
+  "properties": {
+    "v": {
+      "const": 2
+    },
+    "thread_id": {
+      "type": "string"
+    },
+    "bundle_id": {
+      "type": "string"
+    },
+    "merkle_root": {
+      "type": "string"
+    },
+    "event_count": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "seq_min": {
+      "type": "integer"
+    },
+    "seq_max": {
+      "type": "integer"
+    },
+    "created_at": {
+      "type": "string"
+    },
+    "capture_provenance": {
+      "type": "object"
+    },
+    "encryption": {
+      "type": "object",
+      "required": [
+        "enabled",
+        "chunk_payload",
+        "dek_wrapped_for",
+        "dek_envelopes"
+      ],
+      "properties": {
+        "enabled": {
+          "type": "boolean"
+        },
+        "chunk_payload": {
+          "type": "string"
+        },
+        "dek_wrapped_for": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "dek_envelopes": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          }
+        }
+      }
+    },
+    "chunks": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "chunk_index",
+          "seq_start",
+          "seq_end",
+          "chunk_cid",
+          "encrypted"
+        ],
+        "properties": {
+          "chunk_index": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "seq_start": {
+            "type": "integer"
+          },
+          "seq_end": {
+            "type": "integer"
+          },
+          "chunk_cid": {
+            "type": "string"
+          },
+          "encrypted": {
+            "type": "boolean"
+          },
+          "plaintext_commitment_sha256": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  }
+}

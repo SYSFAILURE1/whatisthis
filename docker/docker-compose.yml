@@ -1,0 +1,60 @@
+version: "3.9"
+services:
+  object-store-fs:
+    image: python:3.11-slim
+    working_dir: /app
+    volumes:
+      - ./..:/app
+      - ./data_object_store:/data
+    environment:
+      - STORE_MODE=fs
+      - STORE_DATA_DIR=/data
+      - STORE_REQUIRE_API_KEY=1
+      - STORE_API_KEY=${API_KEY}
+    command: bash -lc "pip install -r docs/requirements.txt && uvicorn services.object_store.app.main:app --host 0.0.0.0 --port 8788"
+    ports: ["8788:8788"]
+
+  transparency-log:
+    image: python:3.11-slim
+    working_dir: /app
+    volumes:
+      - ./..:/app
+      - ./data_log:/data
+    environment:
+      - LOG_DATA_DIR=/data
+      - LOG_REQUIRE_API_KEY=1
+      - LOG_API_KEY=${API_KEY}
+    command: bash -lc "pip install -r docs/requirements.txt && uvicorn services.transparency_log.app.main:app --host 0.0.0.0 --port 8789"
+    ports: ["8789:8789"]
+
+  minio:
+    image: minio/minio:latest
+    command: server /data --console-address ":9001"
+    environment:
+      - MINIO_ROOT_USER=minio
+      - MINIO_ROOT_PASSWORD=minio123
+    volumes:
+      - ./data_minio:/data
+    ports:
+      - "9000:9000"
+      - "9001:9001"
+
+  object-store-s3:
+    image: python:3.11-slim
+    working_dir: /app
+    volumes:
+      - ./..:/app
+    depends_on: [minio]
+    environment:
+      - STORE_MODE=s3
+      - STORE_REQUIRE_API_KEY=1
+      - STORE_API_KEY=${API_KEY}
+      - STORE_S3_ENDPOINT=http://minio:9000
+      - STORE_S3_BUCKET=continuity
+      - STORE_S3_ACCESS_KEY=minio
+      - STORE_S3_SECRET_KEY=minio123
+      - STORE_S3_REGION=us-east-1
+    command: bash -lc "pip install -r docs/requirements.txt && python -c "import boto3; s=boto3.client('s3',endpoint_url='http://minio:9000',aws_access_key_id='minio',aws_secret_access_key='minio123'); 
+try: s.create_bucket(Bucket='continuity')
+except Exception: pass" && uvicorn services.object_store.app.main:app --host 0.0.0.0 --port 8790"
+    ports: ["8790:8790"]

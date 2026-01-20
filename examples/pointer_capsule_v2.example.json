@@ -1,0 +1,25 @@
+{
+  "schema": "PointerCapsule.v2",
+  "lookup": {
+    "manifest_cid": "cidv1-sha256-<hex>"
+  },
+  "expected": {
+    "merkle_root": "<roothex>",
+    "event_count": 912,
+    "transparency": {
+      "log_id": "main",
+      "tree_size": 123,
+      "checkpoint_root": "<logroot>",
+      "entry_hash": "<entryhash>",
+      "previous_tree_size": 122
+    }
+  },
+  "rules": [
+    "Fetch manifest envelope",
+    "Verify signature",
+    "Verify inclusion",
+    "Verify consistency",
+    "Fetch chunks",
+    "Verify multiproofs"
+  ]
+}

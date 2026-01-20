@@ -1,0 +1,95 @@
+openapi: 3.1.0
+info:
+  title: Max-Fidelity Object Store Actions (v2)
+  version: "2.0.0"
+servers:
+  - url: http://localhost:8788
+components:
+  securitySchemes:
+    ApiKeyAuth:
+      type: apiKey
+      in: header
+      name: X-API-KEY
+security:
+  - ApiKeyAuth: []
+paths:
+  /v2/objects/{cid}:
+    get:
+      operationId: getObject
+      x-openai-isConsequential: false
+      parameters:
+        - name: cid
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        "200":
+          description: object JSON
+          content:
+            application/json:
+              schema: { type: object }
+
+  /v2/objects:batch_get:
+    post:
+      operationId: batchGetObjects
+      x-openai-isConsequential: false
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [cids]
+              properties:
+                cids:
+                  type: array
+                  items: { type: string }
+      responses:
+        "200":
+          description: objects
+          content:
+            application/json:
+              schema: { type: object }
+
+  /v4/merkle:prove_range_minimal:
+    post:
+      operationId: proveRangeMinimal
+      x-openai-isConsequential: false
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [leaves,start,end]
+              properties:
+                leaves:
+                  type: array
+                  items: { type: string }
+                start: { type: integer }
+                end: { type: integer }
+      responses:
+        "200":
+          description: range proof (minimal)
+          content:
+            application/json:
+              schema: { type: object }
+
+  /v2/manifest:verify_signature:
+    post:
+      operationId: verifyManifestSignature
+      x-openai-isConsequential: false
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { type: object }
+      responses:
+        "200":
+          description: ok
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok: { type: boolean }

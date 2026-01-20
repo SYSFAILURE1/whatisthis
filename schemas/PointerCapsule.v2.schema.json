@@ -1,0 +1,72 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "PointerCapsule.v2",
+  "type": "object",
+  "required": [
+    "schema",
+    "lookup",
+    "expected",
+    "rules"
+  ],
+  "properties": {
+    "schema": {
+      "const": "PointerCapsule.v2"
+    },
+    "lookup": {
+      "type": "object",
+      "required": [
+        "manifest_cid"
+      ],
+      "properties": {
+        "manifest_cid": {
+          "type": "string"
+        }
+      }
+    },
+    "expected": {
+      "type": "object",
+      "required": [
+        "merkle_root",
+        "event_count"
+      ],
+      "properties": {
+        "merkle_root": {
+          "type": "string"
+        },
+        "event_count": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "transparency": {
+          "type": "object",
+          "properties": {
+            "log_id": {
+              "type": "string"
+            },
+            "tree_size": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "entry_hash": {
+              "type": "string"
+            },
+            "checkpoint_root": {
+              "type": "string"
+            },
+            "previous_tree_size": {
+              "type": "integer",
+              "minimum": 0
+            }
+          }
+        }
+      }
+    },
+    "rules": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "string"
+      }
+    }
+  }
+}
